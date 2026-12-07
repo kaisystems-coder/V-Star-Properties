@@ -11,6 +11,7 @@ const TONE: Record<ListingStatus, { chip: string; dot: string }> = {
   Active: { chip: 'bg-mist text-ink', dot: 'bg-brand-deep' },
   Pending: { chip: 'bg-mist text-ink', dot: 'bg-accent ring-1 ring-accent-deep' },
   Sold: { chip: 'bg-ink text-mist', dot: 'bg-mist/45' },
+  Rented: { chip: 'bg-ink text-mist', dot: 'bg-mist/45' },
 };
 
 export default function StatusPill({

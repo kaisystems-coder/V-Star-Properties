@@ -6,7 +6,7 @@ export type ListingType =
   | 'Land'
   | 'Commercial';
 
-export type ListingStatus = 'Active' | 'Pending' | 'Sold';
+export type ListingStatus = 'Active' | 'Pending' | 'Sold' | 'Rented';
 
 export type SaleOrRent = 'Sale' | 'Rent';
 
@@ -88,7 +88,22 @@ export function typesForSector(sector: Sector): ListingType[] {
   return sector === 'residential' ? RESIDENTIAL_TYPES : COMMERCIAL_TYPES;
 }
 
-export const LISTING_STATUSES: ListingStatus[] = ['Active', 'Pending', 'Sold'];
+export const LISTING_STATUSES: ListingStatus[] = ['Active', 'Pending', 'Sold', 'Rented'];
+
+/** The closed state differs by deal: a sale is Sold, a rental is Rented. */
+export function closedStatusFor(listingType: SaleOrRent): ListingStatus {
+  return listingType === 'Rent' ? 'Rented' : 'Sold';
+}
+
+/** Statuses the admin form offers for a deal type. */
+export function statusesFor(listingType: SaleOrRent): ListingStatus[] {
+  return ['Active', 'Pending', closedStatusFor(listingType)];
+}
+
+/** Sold or Rented: off the market, kept for the record. */
+export function isClosed(status: ListingStatus): boolean {
+  return status === 'Sold' || status === 'Rented';
+}
 
 export const REGIONS = [
   'San Fernando',

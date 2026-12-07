@@ -214,7 +214,7 @@ export function listingSchema(listing: Listing) {
           } }
         : {}),
       availability:
-        listing.status === 'Sold'
+        listing.status === 'Sold' || listing.status === 'Rented'
           ? 'https://schema.org/SoldOut'
           : 'https://schema.org/InStock',
       seller: { '@id': abs('/#agency') },

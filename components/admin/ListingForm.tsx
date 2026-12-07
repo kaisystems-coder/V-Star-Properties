@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useReducedMotion } from '@/lib/use-reduced-motion';
 import type { Listing, ListingDraft } from '@/types/listing';
-import { LISTING_STATUSES, PROPERTY_TYPES, REGIONS } from '@/types/listing';
+import { PROPERTY_TYPES, REGIONS, closedStatusFor, isClosed, statusesFor } from '@/types/listing';
 import { BLUR_DATA_URL } from '@/lib/format';
 import { removePhotos, uploadPhoto } from '@/lib/admin/listings';
 import { PHOTO_PUBLIC_PREFIX } from '@/lib/supabase/config';
@@ -72,7 +72,9 @@ export default function ListingForm({
 
   useEffect(() => {
     if (!open) return;
-    setDraft(listing ? { ...listing } : { ...EMPTY, id: crypto.randomUUID(), dateListed: new Date().toISOString().slice(0, 10) });
+    // A rental marked Sold before Rented existed opens as Rented, so the
+    // select always holds one of the options it shows.
+    setDraft(listing ? { ...listing, status: isClosed(listing.status) ? closedStatusFor(listing.listingType) : listing.status } :{ ...EMPTY, id: crypto.randomUUID(), dateListed: new Date().toISOString().slice(0, 10) });
     setErrors({});
     setAmenityInput('');
     setPending([]);
@@ -281,9 +283,16 @@ export default function ListingForm({
                   <select
                     id="form-listingType"
                     value={draft.listingType}
-                    onChange={(e) =>
-                      patch({ listingType: e.target.value as ListingDraft['listingType'] })
-                    }
+                    onChange={(e) => {
+                      const listingType = e.target.value as ListingDraft['listingType'];
+                      // A closed listing stays closed when its deal type flips:
+                      // Sold becomes Rented and back, never a stray mismatch.
+                      patch(
+                        isClosed(draft.status)
+                          ? { listingType, status: closedStatusFor(listingType) }
+                          : { listingType },
+                      );
+                    }}
                     className={inputClass()}
                   >
                     <option value="Sale">For sale</option>
@@ -340,7 +349,7 @@ export default function ListingForm({
                     }
                     className={inputClass()}
                   >
-                    {LISTING_STATUSES.map((s) => (
+                    {statusesFor(draft.listingType).map((s) => (
                       <option key={s} value={s}>
                         {s}
                       </option>

@@ -19,7 +19,7 @@ import StatusPill from '@/components/StatusPill';
 import ListingForm from '@/components/admin/ListingForm';
 import ConfirmDelete from '@/components/admin/ConfirmDelete';
 
-const STATUS_TABS: ('All' | ListingStatus)[] = ['All', 'Active', 'Pending', 'Sold'];
+const STATUS_TABS: ('All' | ListingStatus)[] = ['All', 'Active', 'Pending', 'Sold', 'Rented'];
 
 /** Thumbnails go through the image optimizer; only local previews can't. */
 const unoptimized = (src: string) =>

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useReducedMotion } from '@/lib/use-reduced-motion';
 import { useMemo, useState } from 'react';
 import type { Listing } from '@/types/listing';
+import { isClosed } from '@/types/listing';
 import { useListings } from '@/lib/listings-context';
 import ListingCard from './ListingCard';
 
@@ -41,7 +42,7 @@ export default function AgentListings({ agentName }: { agentName: string }) {
   const [sort, setSort] = useState<Sort>('newest');
   const [shown, setShown] = useState(PAGE);
 
-  const active = useMemo(() => listings.filter((l) => l.status !== 'Sold'), [listings]);
+  const active = useMemo(() => listings.filter((l) => !isClosed(l.status)), [listings]);
   const counts = useMemo(
     () => Object.fromEntries(TABS.map((t) => [t.id, active.filter(t.test).length])) as Record<Tab, number>,
     [active],
